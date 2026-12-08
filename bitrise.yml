@@ -1,0 +1,152 @@
+---
+app:
+  envs:
+  - opts:
+      is_expand: false
+    temp_id_0: ''
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+format_version: '25'
+meta:
+  bitrise.io:
+    machine_type: standard
+    machine_type_id: standard
+    stack: ubuntu-noble-24.04-bitrise-2025-android
+pipelines:
+  pr-pipeline:
+    workflows:
+      test-full: {}
+  push-ci:
+    workflows:
+      build:
+        depends_on:
+        - lint
+        - test
+      lint: {}
+      test: {}
+project_type: android
+workflows:
+  build:
+    steps:
+    - git-clone@8: {}
+    - restore-gradle-cache@3.1.1: {}
+    - android-build@1.2.0:
+        inputs:
+        - project_location: "."
+        - module: app
+        - variant: debug
+        - build_type: apk
+    - save-gradle-cache@1.6.1: {}
+    - deploy-to-bitrise-io@2.25.1: {}
+    triggers:
+      pull_request:
+      - source_branch: "*"
+      push:
+      - branch: main
+  lint:
+    steps:
+    - git-clone@8: {}
+    - android-lint@0.9.15:
+        inputs:
+        - project_location: "."
+        - module: app
+        - variant: debug
+  test:
+    steps:
+    - git-clone@8: {}
+    - restore-gradle-cache@3.1.1: {}
+    - gradle-unit-test@2.1.2:
+        inputs:
+        - project_location: "."
+        - test_task: ":app:test"
+    - script@1.2.1:
+        inputs:
+        - content: python3 scripts/attach_roborazzi_screenshots.py
+        is_always_run: true
+        title: Attach Roborazzi screenshots to JUnit XML
+    - git::https://github.com/bitrise-steplib/step-custom-test-results-export.git@CI-6517-migrate-to-v2:
+        inputs:
+        - base_path: "$BITRISE_SOURCE_DIR/bitrise-test-results/roborazzi"
+        - search_pattern: "*.xml"
+        - test_name: Screenshots
+        is_always_run: true
+    - save-gradle-cache@1.6.1: {}
+    - deploy-to-bitrise-io@2.25.1: {}
+  test-attachments-identical-copies:
+    steps:
+    - git-clone@8: {}
+    - restore-gradle-cache@3.1.1: {}
+    - gradle-unit-test@2.1.2:
+        inputs:
+        - project_location: "."
+        - test_task: ":app:test"
+    - git::https://github.com/bitrise-steplib/step-custom-test-results-export.git@CI-6517-collect-convention-attachments:
+        inputs:
+        - base_path: "$BITRISE_SOURCE_DIR/app/build"
+        - search_pattern: "*/test-results/testDebugUnitTest/TEST-com.example.tipsplitter.\
+            TipSplitterScreenshotTest.xml"
+        - test_name: Screenshots
+        - verbose_log: 'yes'
+        is_always_run: true
+    - save-gradle-cache@1.6.1: {}
+    - git::https://github.com/bitrise-steplib/steps-deploy-to-bitrise-io.git@2.26.0: {}
+  test-attachments-pr20-convention:
+    steps:
+    - git-clone@8: {}
+    - restore-gradle-cache@3.1.1: {}
+    - gradle-unit-test@2.1.2:
+        inputs:
+        - project_location: "."
+        - test_task: ":app:test"
+    - git::https://github.com/bitrise-steplib/step-custom-test-results-export.git@CI-6517-collect-convention-attachments:
+        inputs:
+        - base_path: "$BITRISE_SOURCE_DIR/app/build/test-results"
+        - search_pattern: "*/testDebugUnitTest/TEST-com.example.tipsplitter.TipSplitterSc\
+            reenshotTest.xml"
+        - test_name: Screenshots
+        - verbose_log: 'yes'
+        is_always_run: true
+    - save-gradle-cache@1.6.1: {}
+    - git::https://github.com/bitrise-steplib/steps-deploy-to-bitrise-io.git@2.26.0: {}
+  test-attachments-pr20-regression:
+    steps:
+    - git-clone@8: {}
+    - restore-gradle-cache@3.1.1: {}
+    - gradle-unit-test@2.1.2:
+        inputs:
+        - project_location: "."
+        - test_task: ":app:test"
+    - script@1.2.1:
+        inputs:
+        - content: python3 scripts/attach_roborazzi_screenshots.py
+        is_always_run: true
+        title: Attach Roborazzi screenshots to JUnit XML
+    - git::https://github.com/bitrise-steplib/step-custom-test-results-export.git@CI-6517-collect-convention-attachments:
+        inputs:
+        - base_path: "$BITRISE_SOURCE_DIR/bitrise-test-results/roborazzi"
+        - search_pattern: "*.xml"
+        - test_name: Screenshots
+        - verbose_log: 'yes'
+        is_always_run: true
+    - save-gradle-cache@1.6.1: {}
+    - git::https://github.com/bitrise-steplib/steps-deploy-to-bitrise-io.git@2.26.0: {}
+  test-full:
+    steps:
+    - git-clone@8: {}
+    - restore-gradle-cache@3.1.1: {}
+    - gradle-unit-test@2.1.2:
+        inputs:
+        - project_location: "."
+        - test_task: ":app:test"
+    - script@1.2.1:
+        inputs:
+        - content: python3 scripts/attach_roborazzi_screenshots.py
+        is_always_run: true
+        title: Attach Roborazzi screenshots to JUnit XML
+    - custom-test-results-export@1:
+        inputs:
+        - base_path: "$BITRISE_SOURCE_DIR/bitrise-test-results/roborazzi"
+        - search_pattern: "*.xml"
+        - test_name: Screenshots
+        is_always_run: true
+    - save-gradle-cache@1.6.1: {}
+    - deploy-to-bitrise-io@2.25.1: {}
