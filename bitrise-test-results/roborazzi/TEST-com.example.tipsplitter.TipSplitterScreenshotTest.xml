@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuite name="com.example.tipsplitter.TipSplitterScreenshotTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-09-23T14:11:54.152Z" hostname="Beata-Huszar-GCLJNW4M5J" time="3.327">
+  <properties />
+  <testcase name="emptyState" classname="com.example.tipsplitter.TipSplitterScreenshotTest" time="3.081">
+    <properties>
+      <property name="attachment_0" value="com.example.tipsplitter.TipSplitterScreenshotTest.emptyState.png" />
+    </properties>
+  </testcase>
+  <testcase name="billSplitBetweenThree" classname="com.example.tipsplitter.TipSplitterScreenshotTest" time="0.246">
+    <properties>
+      <property name="attachment_0" value="com.example.tipsplitter.TipSplitterScreenshotTest.billSplitBetweenThree.png" />
+    </properties>
+  </testcase>
+  <system-out />
+  <system-err />
+</testsuite>
