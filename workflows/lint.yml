@@ -1,0 +1,9 @@
+workflows:
+  lint:
+    steps:
+    - git-clone@8: {}
+    - android-lint@0.9.15:
+        inputs:
+        - project_location: "."
+        - module: app
+        - variant: debug
